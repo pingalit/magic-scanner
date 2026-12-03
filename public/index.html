@@ -20,19 +20,20 @@
    PICTURE: the working bed itself: the page grid, or the empty bed with the two capture buttons.
    COLOUR and TYPE: moss title strip with a clay rule, paper bed, brown-black ink, sand zones. Serif headings, system fonts only, so the page makes no network requests.
    LAYOUT: title strip, filter bar, page grid, sticky save bar. Corner editor opens full screen. */
-:root{color-scheme:light dark;--bg:light-dark(#fbf8f1,#1a1713);--ink:light-dark(#2b251d,#eee7d8);--mute:light-dark(#6a6054,#aea391);--zone:light-dark(#f1eadc,#25211a);--line:light-dark(#dbd0ba,#40382c);--acc:#56633a;--acc2:light-dark(#56633a,#b8c48e);--clay:#b0603a;--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
+:root{color-scheme:light dark;--bg:light-dark(#fbf8f1,#1a1713);--ink:light-dark(#2b251d,#eee7d8);--mute:light-dark(#6a6054,#aea391);--zone:light-dark(#f1eadc,#25211a);--line:light-dark(#dbd0ba,#40382c);--acc:#56633a;--acc2:light-dark(#56633a,#b8c48e);--clay:#b0603a;--col:760px;--gutter:max(4vw,16px);--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;padding-bottom:calc(150px + env(safe-area-inset-bottom))}
-header{background:light-dark(#3f4a2b,#2f3721);color:#f6f0e1;border-bottom:4px solid var(--clay);padding:18px max(5vw,16px) 16px}
+header{background:light-dark(#3f4a2b,#2f3721);color:#f6f0e1;border-bottom:4px solid var(--clay);padding:18px 0 16px}
 h1{font-family:var(--serif);font-size:clamp(24px,6.5vw,38px);line-height:1.1;margin:0;font-weight:700}
 .title{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .repo{display:inline-flex;flex:none;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;color:inherit}
-.repo svg{width:28px;height:28px}
+.repo{margin-right:-8px}.repo svg{width:28px;height:28px}
 .repo:hover{background:rgba(246,240,225,.12)}
 .src{color:var(--acc2)}.repo:focus-visible,.src:focus-visible{outline:3px solid var(--clay);outline-offset:2px}
 header p{margin:6px 0 0;font-size:14px;opacity:.9}
-.wrap{max-width:1100px;margin:0 auto;padding:0 max(4vw,14px)}
+/* One column for the header, the page and the save bar. */
+.wrap{width:min(var(--col),100% - 2 * var(--gutter));margin:0 auto}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px 0}
 .seg{display:flex;background:var(--zone);border:1px solid var(--line);border-radius:8px;padding:3px;flex-wrap:wrap}
 .seg button{border:0;background:none;color:var(--ink);font:inherit;font-size:15px;padding:0 14px;min-height:40px;border-radius:5px;cursor:pointer}
@@ -59,8 +60,8 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
 .level output{min-width:4.5ch;text-align:right;color:var(--mute);font-variant-numeric:tabular-nums}
 .pageacts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px;margin:14px 0;background:var(--zone);border-radius:8px}
 .pageacts b{margin-right:4px}
-.save{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px max(4vw,14px) max(10px,env(safe-area-inset-bottom))}
-.save .in{max-width:1100px;margin:0 auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.save{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px 0 max(10px,env(safe-area-inset-bottom))}
+.save .in{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .save .btn{flex:1 1 auto}
 .doc{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:4px 12px;padding:18px 0 4px;border-bottom:2px solid var(--line)}
 .doc label{grid-column:1/-1;font-size:13px;color:var(--mute)}
@@ -81,7 +82,7 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
 .loupe{position:fixed;display:none;width:140px;height:140px;border-radius:50%;border:3px solid #fff;background:#14110d;box-shadow:0 0 0 2px #8a5a1e,0 8px 24px rgba(0,0,0,.6);pointer-events:none}
 .ed .bot{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding:12px 14px max(14px,env(safe-area-inset-bottom))}
 .ed .btn{background:#29241c;color:#fff;border-color:#4b4234}.ed .btn.pri{background:var(--acc);border-color:var(--acc)}
-.about{max-width:68ch;margin:36px 0 0;padding-top:8px;border-top:2px solid var(--line);font-size:15px}
+.about{margin:36px 0 0;padding-top:8px;border-top:2px solid var(--line);font-size:15px}
 .about h2{font-family:var(--serif);font-size:21px;line-height:1.25;margin:20px 0 6px}.about h3{font-size:15px;margin:14px 0 2px}
 .about p{margin:0;color:var(--mute)}.about ul,.about ol{margin:0;padding-left:22px;color:var(--mute)}
 .small{font-size:13px;color:var(--mute);margin:18px 0 0}
@@ -90,8 +91,10 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
 </head>
 <body>
 <header>
+  <div class="wrap">
   <div class="title"><h1>Kosha Magic Scanner</h1><a class="repo" href="https://github.com/pingalit/kosha-docs" target="_blank" rel="noopener noreferrer" aria-label="View the code on GitHub" title="View the code on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a></div>
   <p>A free document scanner for PDF and images. Photos are processed on this device. Nothing is uploaded, and the page makes no network requests.</p>
+  </div>
 </header>
 
 <div class="wrap">
@@ -172,7 +175,7 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
 </div>
 
 <div class="save" id="savebar" hidden>
-  <div class="in">
+  <div class="in wrap">
     <button class="btn pri" id="savepdf">Save PDF</button>
     <button class="btn" id="savezip">Save images (ZIP)</button>
     <button class="btn" id="newdoc">New document</button>
