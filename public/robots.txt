@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://kosha.pedra.space/sitemap.xml
+Sitemap: https://magic-scanner.pedra.space/sitemap.xml
