@@ -17,13 +17,28 @@ Scans live in memory only. Closing or reloading the page discards anything not s
 
 ## Use it
 
-Open `index.html` in any modern browser, or host it with GitHub Pages:
+Open `public/index.html` in any modern browser, or deploy it.
 
-1. Push this repo to GitHub.
-2. Settings > Pages > Deploy from a branch > `main` / root.
-3. Open `https://<user>.github.io/<repo>/` on your phone.
+### Cloudflare Workers (kosha.pedra.space)
 
-The camera button uses the phone's file picker with `capture="environment"`, so it works over HTTPS without camera permissions.
+`wrangler.jsonc` deploys `public/` as a static-assets Worker (no server code) on the custom domain `kosha.pedra.space`. `public/_headers` sets a Content-Security-Policy that blocks every network request, so the browser itself enforces that nothing is uploaded.
+
+Requires the `pedra.space` zone to be on Cloudflare.
+
+Deploy from your machine:
+
+```
+npx wrangler login
+npx wrangler deploy
+```
+
+Or deploy on every push: Cloudflare dashboard > Workers & Pages > Create > Import a repository, pick this repo, keep the default deploy command (`npx wrangler deploy`).
+
+### GitHub Pages
+
+Settings > Pages > Deploy from a branch > `main`, folder `/public`... GitHub Pages only offers `/` or `/docs`, so for Pages rename `public/` to `docs/`. Note that `_headers` is ignored there.
+
+The camera button uses the phone's file picker with `capture="environment"`, so it needs no camera permission.
 
 ## How it works
 

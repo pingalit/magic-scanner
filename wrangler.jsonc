@@ -1,0 +1,14 @@
+{
+  // Static-assets-only Worker: no server code, Cloudflare serves ./public as-is.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "kosha",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./public",
+    "not_found_handling": "single-page-application"
+  },
+  "routes": [
+    { "pattern": "kosha.pedra.space", "custom_domain": true }
+  ],
+  "workers_dev": true
+}
