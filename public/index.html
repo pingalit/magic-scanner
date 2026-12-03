@@ -57,6 +57,7 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
 .stage canvas{display:block;max-width:calc(100vw - 48px);max-height:calc(100vh - 190px);width:auto;height:auto}
 .stage svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .h{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:3px solid #fff;background:rgba(18,64,224,.35);box-shadow:0 0 0 2px var(--cob);touch-action:none;cursor:grab}
+.loupe{position:fixed;display:none;width:140px;height:140px;border-radius:50%;border:3px solid #fff;background:#05070d;box-shadow:0 0 0 2px var(--cob),0 8px 24px rgba(0,0,0,.6);pointer-events:none}
 .ed .bot{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding:12px 14px max(14px,env(safe-area-inset-bottom))}
 .ed .btn{background:#151b2e;color:#fff;border-color:#2a3456}.ed .btn.pri{background:var(--cob);border-color:var(--cob)}
 .small{font-size:13px;color:var(--mute);margin:18px 0 0}
@@ -132,6 +133,7 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
   <div class="stagebox"><div class="stage" id="stage"><canvas id="ed-c"></canvas>
     <svg id="ed-svg"><polygon id="ed-poly" fill="rgba(18,64,224,.18)" stroke="#7d9bff" stroke-width="2"/></svg></div></div>
   <div class="bot"><button class="btn" id="ed-cancel">Cancel</button><button class="btn pri" id="ed-ok">Apply</button></div>
+  <canvas class="loupe" id="loupe" aria-hidden="true"></canvas>
 </div>
 
 <script>
@@ -272,10 +274,30 @@ $('#newdoc').addEventListener('click',()=>{const old=pages,oldName=$('#fname').v
 // Corner editor
 const edC=$('#ed-c'),stage=$('#stage'),handles=[];
 for(let i=0;i<4;i++){const h=document.createElement('div');h.className='h';h.setAttribute('aria-label',['Top left','Top right','Bottom right','Bottom left'][i]+' corner');stage.append(h);handles.push(h);
-  h.addEventListener('pointerdown',e=>{e.preventDefault();h.setPointerCapture(e.pointerId);h.dataset.drag='1'});
+  // The corner keeps its offset from the finger, so touching a handle off-centre doesn't make it jump.
+  let off=[0,0];
+  h.addEventListener('pointerdown',e=>{e.preventDefault();h.setPointerCapture(e.pointerId);h.dataset.drag='1';
+    const r=edC.getBoundingClientRect(),s=r.width/pages[editing].src.width;off=[draft[i][0]*s-(e.clientX-r.left),draft[i][1]*s-(e.clientY-r.top)];showLoupe(i)});
   h.addEventListener('pointermove',e=>{if(!h.dataset.drag)return;const r=edC.getBoundingClientRect(),src=pages[editing].src,s=r.width/src.width;
-    draft[i]=[Math.max(0,Math.min(src.width,(e.clientX-r.left)/s)),Math.max(0,Math.min(src.height,(e.clientY-r.top)/s))];place()});
-  const end=()=>{delete h.dataset.drag};h.addEventListener('pointerup',end);h.addEventListener('pointercancel',end)}
+    draft[i]=[Math.max(0,Math.min(src.width,(e.clientX-r.left+off[0])/s)),Math.max(0,Math.min(src.height,(e.clientY-r.top+off[1])/s))];place();showLoupe(i)});
+  const end=()=>{delete h.dataset.drag;hideLoupe()};h.addEventListener('pointerup',end);h.addEventListener('pointercancel',end);h.addEventListener('lostpointercapture',end)}
+// Magnifier: a zoomed view of the active corner, held clear of the finger.
+const loupe=$('#loupe'),LD=140,ZOOM=3;
+function hideLoupe(){loupe.style.display='none'}
+function showLoupe(i){if(editing<0)return;const src=pages[editing].src,r=edC.getBoundingClientRect(),s=r.width/src.width,[x,y]=draft[i];
+  // Above the corner; if there's no room there, beside it, towards the middle of the screen.
+  const cx=r.left+x*s,cy=r.top+y*s,vw=document.documentElement.clientWidth;let left=cx-LD/2,top=cy-LD-60;
+  if(top<8){top=Math.max(8,cy-LD/2);left=cx<vw/2?cx+60:cx-60-LD}
+  loupe.style.left=Math.max(8,Math.min(vw-LD-8,left))+'px';loupe.style.top=top+'px';loupe.style.display='block';
+  const dpr=window.devicePixelRatio||1,px=Math.round(LD*dpr);if(loupe.width!==px)loupe.width=loupe.height=px;
+  const g=loupe.getContext('2d'),z=s*ZOOM,span=LD/z,m=LD/2;g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,LD,LD);
+  g.drawImage(src,x-span/2,y-span/2,span,span,0,0,LD,LD);
+  // The two crop edges that meet at this corner.
+  g.strokeStyle='#7d9bff';g.lineWidth=2;g.beginPath();
+  [(i+3)%4,(i+1)%4].forEach(j=>{g.moveTo(m,m);g.lineTo(m+(draft[j][0]-x)*z,m+(draft[j][1]-y)*z)});g.stroke();
+  // Crosshair with an open centre, so the exact pixel stays visible.
+  const cross=()=>{g.beginPath();[[1,0],[-1,0],[0,1],[0,-1]].forEach(([a,b])=>{g.moveTo(m+a*5,m+b*5);g.lineTo(m+a*18,m+b*18)});g.stroke()};
+  g.strokeStyle='#000';g.lineWidth=4;cross();g.strokeStyle='#fff';g.lineWidth=2;cross()}
 function place(){if(editing<0)return;const src=pages[editing].src,s=edC.getBoundingClientRect().width/src.width;
   draft.forEach(([x,y],i)=>{handles[i].style.left=x*s+'px';handles[i].style.top=y*s+'px'});
   $('#ed-poly').setAttribute('points',draft.map(([x,y])=>`${x*s},${y*s}`).join(' '))}
@@ -283,7 +305,7 @@ const edRO=new ResizeObserver(place);edRO.observe(edC);
 function openEd(i){editing=i;const p=pages[i];draft=p.q.map(a=>a.slice());
   const k=Math.min(1,1200/Math.max(p.src.width,p.src.height));edC.width=Math.round(p.src.width*k);edC.height=Math.round(p.src.height*k);
   edC.getContext('2d').drawImage(p.src,0,0,edC.width,edC.height);$('#ed').style.display='flex';requestAnimationFrame(place)}
-function closeEd(){$('#ed').style.display='none';editing=-1}
+function closeEd(){hideLoupe();$('#ed').style.display='none';editing=-1}
 $('#ed-auto').addEventListener('click',()=>{draft=detect(pages[editing].src);place()});
 $('#ed-full').addEventListener('click',()=>{draft=full(pages[editing].src);place()});
 $('#ed-cancel').addEventListener('click',closeEd);
