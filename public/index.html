@@ -24,7 +24,7 @@ header p{margin:6px 0 0;font-size:14px;opacity:.9}
 .seg button[aria-pressed=true]{background:var(--acc);color:#fff}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:15px;cursor:pointer}
 .btn.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
-.btn:focus-visible,.seg button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+.btn:focus-visible,.seg button:focus-visible,.card:focus-visible,.edit:focus-visible,input:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
 .btn[disabled]{opacity:.5;cursor:default}
 input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .bed{border:2px dashed var(--line);background:var(--zone);border-radius:10px;padding:clamp(28px,7vw,64px) 20px;text-align:center}
@@ -36,6 +36,12 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
 .card[aria-selected=true]{border-color:var(--clay)}
 .card canvas{display:block;width:100%;height:auto;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.18)}
 .num{position:absolute;top:4px;left:4px;background:var(--ink);color:var(--bg);font-size:13px;font-weight:600;border-radius:4px;padding:1px 8px}
+.edit{position:absolute;top:4px;right:4px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.edit svg{width:20px;height:20px}
+.level{display:flex;align-items:center;gap:12px;flex:1 0 100%;max-width:460px;min-height:44px;font-size:15px}
+.level[hidden]{display:none}
+.level input{flex:1;height:44px;margin:0;accent-color:var(--acc)}
+.level output{min-width:4.5ch;text-align:right;color:var(--mute);font-variant-numeric:tabular-nums}
 .pageacts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px;margin:14px 0;background:var(--zone);border-radius:8px}
 .pageacts b{margin-right:4px}
 .save{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px max(4vw,14px) max(10px,env(safe-area-inset-bottom))}
@@ -85,6 +91,7 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
     </div>
     <label class="btn" for="cam">Take photo</label>
     <label class="btn" for="pick">Add photos</label>
+    <div class="level" id="level"><label for="amt">Intensity</label><input type="range" id="amt" min="0" max="200" step="10" value="100"><output id="amt-v" for="amt">100%</output></div>
   </div>
 
   <section class="bed" id="empty">
@@ -114,7 +121,7 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
     <button class="btn" data-a="right">Move later</button>
     <button class="btn" data-a="del">Delete</button>
   </div>
-  <p class="small">Tip: shoot on a dark surface with even light. If the corners are off, tap a page and choose Adjust corners.</p>
+  <p class="small">Tip: shoot on a dark surface with even light. If the corners are off, tap the pencil on a page.</p>
 </div>
 
 <div class="save" id="savebar" hidden>
@@ -140,6 +147,7 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
 {
 const $=s=>document.querySelector(s);
 const MAXS=2000;
+const strength={magic:100,gray:100,bw:100};
 let pages=[],filter='magic',sel=-1,editing=-1,draft=null,undo=null,dl;
 
 const today=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return `Scan ${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`};
@@ -203,7 +211,8 @@ function blur(m,w,h,r){const t=new Float32Array(m.length);
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){let s=0,n=0;for(let k=-r;k<=r;k++){const yy=y+k;if(yy>=0&&yy<h){s+=t[yy*w+x];n++}}m[y*w+x]=s/n}}
 
 // "Magic": estimate the paper colour under every point, divide it out (kills shadows and tints), then stretch contrast.
-function enhance(img,mode){
+// t is the intensity: 1 is the standard look, 0 the gentlest, 2 the strongest.
+function enhance(img,mode,t=1){
   if(mode==='orig')return img;
   const {width:W,height:H,data:d}=img,B=Math.max(16,Math.round(Math.max(W,H)/60)),bw=Math.ceil(W/B),bh=Math.ceil(H/B);
   const bg=[0,1,2].map(()=>new Float32Array(bw*bh));
@@ -211,26 +220,30 @@ function enhance(img,mode){
     for(let c=0;c<3;c++)if(d[i+c]>bg[c][b])bg[c][b]=d[i+c]}}
   for(const m of bg)blur(m,bw,bh,2);
   const cl=v=>v<0?0:v>255?255:v,v=[0,0,0];
+  // Grey and colour: shadow removal fades in up to t=1; contrast keeps rising to t=2. B&W: t moves the ink threshold.
+  const mix=mode==='bw'?1:Math.min(1,t),lo=45*t,gain=255/(255-60*t),sat=1+.3*t,cut=90+50*t;
   for(let y=0;y<H;y++){let fy=(y+.5)/B-.5;fy=fy<0?0:fy>bh-1?bh-1:fy;const y0=fy|0,y1=Math.min(bh-1,y0+1),ty=fy-y0;
     for(let x=0;x<W;x++){let fx=(x+.5)/B-.5;fx=fx<0?0:fx>bw-1?bw-1:fx;const x0=fx|0,x1=Math.min(bw-1,x0+1),tx=fx-x0,i=(y*W+x)*4;
       for(let c=0;c<3;c++){const m=bg[c],b=(m[y0*bw+x0]*(1-tx)+m[y0*bw+x1]*tx)*(1-ty)+(m[y1*bw+x0]*(1-tx)+m[y1*bw+x1]*tx)*ty;
-        v[c]=Math.min(255,d[i+c]*255/Math.max(b,30))}
-      if(mode==='magic'){const mu=(v[0]+v[1]+v[2])/3;for(let c=0;c<3;c++)d[i+c]=cl(((mu+(v[c]-mu)*1.3)-45)*255/195)}
+        v[c]=d[i+c]+(Math.min(255,d[i+c]*255/Math.max(b,30))-d[i+c])*mix}
+      if(mode==='magic'){const mu=(v[0]+v[1]+v[2])/3;for(let c=0;c<3;c++)d[i+c]=cl(((mu+(v[c]-mu)*sat)-lo)*gain)}
       else{const L=.299*v[0]+.587*v[1]+.114*v[2];
-        const o=mode==='gray'?cl((L-45)*255/195):(L>=200?255:L<140?0:(L-140)*255/60);d[i]=d[i+1]=d[i+2]=o}}}
+        const o=mode==='gray'?cl((L-lo)*gain):cl((L-cut)*255/60);d[i]=d[i+1]=d[i+2]=o}}}
   return img}
 
 function processPage(p){
-  const key=filter+'|'+p.rot+'|'+p.q.map(a=>a.map(Math.round)).join(';');if(p.key===key)return p.out;
+  const key=filter+'|'+strength[filter]+'|'+p.rot+'|'+p.q.map(a=>a.map(Math.round)).join(';');if(p.key===key)return p.out;
   const sd=p.src.getContext('2d',{willReadFrequently:true}).getImageData(0,0,p.src.width,p.src.height);
-  const img=enhance(warp(sd,p.q),filter);
+  const img=enhance(warp(sd,p.q),filter,(strength[filter]??100)/100);
   let c=document.createElement('canvas');c.width=img.width;c.height=img.height;c.getContext('2d').putImageData(img,0,0);
   if(p.rot){const r=document.createElement('canvas'),odd=p.rot%2;r.width=odd?c.height:c.width;r.height=odd?c.width:c.height;
     const x=r.getContext('2d');x.translate(r.width/2,r.height/2);x.rotate(p.rot*Math.PI/2);x.drawImage(c,-c.width/2,-c.height/2);c=r}
   p.key=key;p.out=c;return c}
 
-async function processAll(){for(let i=0;i<pages.length;i++){status(`Processing page ${i+1} of ${pages.length}…`);await tick();processPage(pages[i])}status('');render()}
+let run=0;
+async function processAll(){const mine=++run;for(let i=0;i<pages.length;i++){status(`Processing page ${i+1} of ${pages.length}…`);await tick();if(mine!==run)return;processPage(pages[i])}status('');render()}
 
+const PENCIL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg>';
 function render(){
   const has=pages.length>0;$('#empty').hidden=has;$('#topbar').hidden=!has;$('#savebar').hidden=!has;$('#doc').hidden=!has;
   $('#count').textContent=`${pages.length} page${pages.length===1?'':'s'}`;
@@ -238,7 +251,8 @@ function render(){
   const L=$('#list');L.textContent='';
   pages.forEach((p,i)=>{const f=document.createElement('figure');f.className='card';f.tabIndex=0;f.dataset.i=i;f.setAttribute('role','option');f.setAttribute('aria-selected',String(i===sel));
     const o=p.out,t=document.createElement('canvas'),k=Math.min(1,360/o.width);t.width=Math.round(o.width*k);t.height=Math.round(o.height*k);
-    t.getContext('2d').drawImage(o,0,0,t.width,t.height);const n=document.createElement('span');n.className='num';n.textContent=i+1;f.append(t,n);L.append(f)});
+    t.getContext('2d').drawImage(o,0,0,t.width,t.height);const n=document.createElement('span');n.className='num';n.textContent=i+1;
+    const b=document.createElement('button');b.type='button';b.className='edit';b.setAttribute('aria-label',`Edit corners of page ${i+1}`);b.title='Edit corners';b.innerHTML=PENCIL;f.append(t,n,b);L.append(f)});
   $('#pageacts').hidden=sel<0;if(sel>=0)$('#pa-t').textContent=`Page ${sel+1}`;
   $('#savepdf').textContent=pages.length>1?`Save as one PDF`:'Save PDF';
   $('#savezip').textContent=pages.length>1?`Save ${pages.length} images (ZIP)`:'Save image (ZIP)'}
@@ -255,10 +269,14 @@ $('#cam').addEventListener('change',e=>{addFiles(e.target.files,true);e.target.v
 $('#pick').addEventListener('change',e=>{addFiles(e.target.files,false);e.target.value=''});
 
 document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.f;
-  document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));processAll()}));
+  document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));showLevel();processAll()}));
+// Each filter remembers its own intensity. Original has none.
+function showLevel(){$('#level').hidden=filter==='orig';if(filter==='orig')return;$('#amt').value=strength[filter];$('#amt-v').textContent=strength[filter]+'%'}
+$('#amt').addEventListener('input',e=>{$('#amt-v').textContent=e.target.value+'%'});
+$('#amt').addEventListener('change',e=>{strength[filter]=+e.target.value;processAll()});
 
-$('#list').addEventListener('click',e=>{const f=e.target.closest('.card');if(!f)return;sel=+f.dataset.i;render()});
-$('#list').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const f=e.target.closest('.card');if(!f)return;e.preventDefault();sel=+f.dataset.i;render()});
+$('#list').addEventListener('click',e=>{const f=e.target.closest('.card');if(!f)return;sel=+f.dataset.i;render();if(e.target.closest('.edit'))openEd(sel)});
+$('#list').addEventListener('keydown',e=>{if(e.target.closest('.edit')||(e.key!=='Enter'&&e.key!==' '))return;const f=e.target.closest('.card');if(!f)return;e.preventDefault();sel=+f.dataset.i;render()});
 
 $('#pageacts').addEventListener('click',e=>{const a=e.target.closest('button')?.dataset.a;if(!a||sel<0)return;const p=pages[sel];
   if(a==='crop')openEd(sel);

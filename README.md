@@ -7,8 +7,8 @@ Nothing is uploaded. The page is one self-contained `index.html` with no librari
 ## Features
 
 - Take a photo with the camera or add existing photos (several at once)
-- Automatic page detection, with a corner editor to fix it by hand
-- Looks: Magic colour (shadow and tint removal), Grey, Black & white, Original
+- Automatic page detection, with a corner editor (pencil icon on each page) to fix it by hand
+- Looks: Magic colour (shadow and tint removal), Grey, Black & white, Original, with an intensity slider for the first three
 - Rotate, reorder and delete pages (deletes can be undone)
 - Name the document; save as `<name>.pdf` or `<name>.zip` (`<name> - page 01.jpg`, ...)
 - New document clears the session (also undoable)
