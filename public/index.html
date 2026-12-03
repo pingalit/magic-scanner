@@ -3,7 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kosha Docs</title>
+<title>Kosha Magic Scanner: free document scanner to PDF or images</title>
+<meta name="description" content="Free document scanner in your browser. Photograph pages, crop and clean them, and save as PDF or JPEG images. No account, no uploads.">
+<link rel="canonical" href="https://kosha.pedra.space/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kosha Magic Scanner">
+<meta property="og:title" content="Kosha Magic Scanner">
+<meta property="og:description" content="Free document scanner in your browser. Photograph pages, crop and clean them, and save as PDF or JPEG images. No account, no uploads.">
+<meta property="og:url" content="https://kosha.pedra.space/">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#3f4a2b">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Kosha Magic Scanner","url":"https://kosha.pedra.space/","description":"Free document scanner in your browser. Photograph pages, crop and clean them, and save as PDF or JPEG images. No account, no uploads.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://github.com/pingalit/kosha-docs/blob/master/LICENSE","sameAs":"https://github.com/pingalit/kosha-docs"}</script>
 <style>
 /* VOICE: practical, quiet, exact. A tool, not a poster.
    IDEA: a scanner bed. Photos land on it, flattened pages come out.
@@ -13,9 +23,14 @@
 :root{color-scheme:light dark;--bg:light-dark(#fbf8f1,#1a1713);--ink:light-dark(#2b251d,#eee7d8);--mute:light-dark(#6a6054,#aea391);--zone:light-dark(#f1eadc,#25211a);--line:light-dark(#dbd0ba,#40382c);--acc:#56633a;--acc2:light-dark(#56633a,#b8c48e);--clay:#b0603a;--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;padding-bottom:110px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;padding-bottom:calc(150px + env(safe-area-inset-bottom))}
 header{background:light-dark(#3f4a2b,#2f3721);color:#f6f0e1;border-bottom:4px solid var(--clay);padding:18px max(5vw,16px) 16px}
-h1{font-family:var(--serif);font-size:clamp(28px,6vw,38px);line-height:1.1;margin:0;font-weight:700}
+h1{font-family:var(--serif);font-size:clamp(24px,6.5vw,38px);line-height:1.1;margin:0;font-weight:700}
+.title{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.repo{display:inline-flex;flex:none;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;color:inherit}
+.repo svg{width:28px;height:28px}
+.repo:hover{background:rgba(246,240,225,.12)}
+.src{color:var(--acc2)}.repo:focus-visible,.src:focus-visible{outline:3px solid var(--clay);outline-offset:2px}
 header p{margin:6px 0 0;font-size:14px;opacity:.9}
 .wrap{max-width:1100px;margin:0 auto;padding:0 max(4vw,14px)}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px 0}
@@ -66,14 +81,17 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
 .loupe{position:fixed;display:none;width:140px;height:140px;border-radius:50%;border:3px solid #fff;background:#14110d;box-shadow:0 0 0 2px #8a5a1e,0 8px 24px rgba(0,0,0,.6);pointer-events:none}
 .ed .bot{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding:12px 14px max(14px,env(safe-area-inset-bottom))}
 .ed .btn{background:#29241c;color:#fff;border-color:#4b4234}.ed .btn.pri{background:var(--acc);border-color:var(--acc)}
+.about{max-width:68ch;margin:36px 0 0;padding-top:8px;border-top:2px solid var(--line);font-size:15px}
+.about h2{font-family:var(--serif);font-size:21px;line-height:1.25;margin:20px 0 6px}.about h3{font-size:15px;margin:14px 0 2px}
+.about p{margin:0;color:var(--mute)}.about ul,.about ol{margin:0;padding-left:22px;color:var(--mute)}
 .small{font-size:13px;color:var(--mute);margin:18px 0 0}
 @media (prefers-reduced-motion:no-preference){.card{transition:border-color .15s}}
 </style>
 </head>
 <body>
 <header>
-  <h1>Kosha Docs</h1>
-  <p>Photos are processed on this device. Nothing is uploaded, and the page makes no network requests.</p>
+  <div class="title"><h1>Kosha Magic Scanner</h1><a class="repo" href="https://github.com/pingalit/kosha-docs" target="_blank" rel="noopener noreferrer" aria-label="View the code on GitHub" title="View the code on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a></div>
+  <p>A free document scanner for PDF and images. Photos are processed on this device. Nothing is uploaded, and the page makes no network requests.</p>
 </header>
 
 <div class="wrap">
@@ -122,6 +140,35 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
     <button class="btn" data-a="del">Delete</button>
   </div>
   <p class="small">Tip: shoot on a dark surface with even light. If the corners are off, tap the pencil on a page.</p>
+  <section class="about" aria-labelledby="about-h">
+    <h2 id="about-h">What is Kosha Magic Scanner?</h2>
+    <p>Kosha Magic Scanner is a free, open-source document scanner that runs in your web browser, on a phone or a computer. It turns photos of paper pages into flat, clean scans that you can save as a PDF or as images. There is no account to create and nothing to install.</p>
+    <h2>What it does</h2>
+    <ul>
+      <li>Takes a photo with your camera, or opens photos you already have</li>
+      <li>Finds the page edges and straightens the perspective, with a zoomed view for adjusting corners by hand</li>
+      <li>Cleans up shadows and tints, with Magic colour, Grey, Black &amp; white and Original looks and an intensity slider</li>
+      <li>Rotates, reorders and deletes pages</li>
+      <li>Saves all pages as one PDF, or as JPEG images in a ZIP file</li>
+    </ul>
+    <h2>How to scan a document</h2>
+    <ol>
+      <li>Choose Take photo or Add photos.</li>
+      <li>Check the corners. Tap the pencil on a page to adjust them.</li>
+      <li>Pick a look and set its intensity.</li>
+      <li>Name the document, then save it as a PDF or as images.</li>
+    </ol>
+    <h2>Questions</h2>
+    <h3>Are my documents uploaded?</h3>
+    <p>No. All processing happens on your device. After the page has loaded, its security policy blocks it from sending or fetching data.</p>
+    <h3>Are my scans stored?</h3>
+    <p>No. Pages are held in memory only, so save your file before closing or reloading the tab.</p>
+    <h3>Does it read the text (OCR)?</h3>
+    <p>Not in the app. The saved PDF contains images of the pages.</p>
+    <h3>What does it cost?</h3>
+    <p>Nothing. The code is available under the MIT license.</p>
+  </section>
+  <p class="small">Kosha Magic Scanner is open source. <a class="src" href="https://github.com/pingalit/kosha-docs" target="_blank" rel="noopener noreferrer">View the code on GitHub</a></p>
 </div>
 
 <div class="save" id="savebar" hidden>

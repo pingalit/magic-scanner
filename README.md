@@ -1,4 +1,4 @@
-# Kosha Docs
+# Kosha Magic Scanner
 
 A document scanner that runs entirely in the browser. Take photos of pages, and it finds the page edges, flattens the perspective, cleans out shadows, and saves the result as one multi-page PDF or a ZIP of JPEGs.
 
@@ -19,9 +19,9 @@ Scans live in memory only. Closing or reloading the page discards anything not s
 
 Open `public/index.html` in any modern browser, or deploy it.
 
-### Cloudflare Workers (kosha-docs.pedra.space)
+### Cloudflare Workers (kosha.pedra.space)
 
-`wrangler.jsonc` deploys `public/` as a static-assets Worker (no server code) on the custom domains `kosha-docs.pedra.space` and `kosha.pedra.space`. `public/_headers` sets a Content-Security-Policy that blocks every network request, so the browser itself enforces that nothing is uploaded.
+`wrangler.jsonc` deploys `public/` as a static-assets Worker (no server code) on the custom domain `kosha.pedra.space`. `public/_headers` sets a Content-Security-Policy that blocks every network request, so the browser itself enforces that nothing is uploaded.
 
 Requires the `pedra.space` zone to be on Cloudflare.
 
